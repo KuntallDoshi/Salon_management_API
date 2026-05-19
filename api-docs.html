@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon Management API Documentation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        h1 { color: #111; border-bottom: 2px solid #eaeaea; padding-bottom: 10px; }
+        h2 { color: #2c3e50; margin-top: 40px; border-bottom: 1px solid #eaeaea; padding-bottom: 5px; }
+        h3 { color: #34495e; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        th { background-color: #f8f9fa; font-weight: 600; }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 13px;
+            color: #d63384;
+        }
+        pre {
+            background-color: #f8f9fa;
+            border: 1px solid #eaeaea;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        pre code { background-color: transparent; color: #333; padding: 0; }
+        .method { font-weight: bold; }
+        .get { color: #0d6efd; }
+        .post { color: #198754; }
+        .patch { color: #fd7e14; }
+        .delete { color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    <h1>💇‍♂️ Salon Management System - API Documentation</h1>
+    <p><strong>Base URL:</strong> <code>http://localhost:3000/api</code><br>
+    <strong>Authentication:</strong> JWT (JSON Web Token). Must be passed in the header as <code>Authorization: Bearer &lt;token&gt;</code> for all protected routes.</p>
+
+    <h2>1. Authentication (<code>/api/auth</code>)</h2>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method post">POST</td><td><code>/register</code></td><td>Public</td><td>Registers a new user/staff member.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/login</code></td><td>Public</td><td>Authenticates user and returns JWT token & user object.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/forgot-password</code></td><td>Public</td><td>Generates a reset token if email exists.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/reset-password</code></td><td>Public</td><td>Resets password using the emailed token.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/update-password</code></td><td>Protected</td><td>Allows a logged-in user to change their password.</td></tr>
+    </table>
+    <p><strong>Login Request Body:</strong></p>
+<pre><code>{
+  "email": "staff@example.com",
+  "password": "Password123!"
+}</code></pre>
+
+    <h2>2. User / Staff Management (<code>/api/users</code>)</h2>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method get">GET</td><td><code>/</code></td><td>Admin, Manager</td><td>Fetches all active staff members.</td></tr>
+        <tr><td class="method get">GET</td><td><code>/:id</code></td><td>Admin, Manager</td><td>Fetches a specific staff member by ID.</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/:id</code></td><td>Admin, Manager</td><td>Updates staff details (role, access, assignment).</td></tr>
+    </table>
+
+    <h2>3. Branch Management (<code>/api/branches</code>)</h2>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method get">GET</td><td><code>/</code></td><td>Protected</td><td>Fetches all active branches.</td></tr>
+        <tr><td class="method get">GET</td><td><code>/:id</code></td><td>Protected</td><td>Fetches branch details by ID.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/</code></td><td>Admin</td><td>Creates a new branch.</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/:id</code></td><td>Admin</td><td>Updates branch details (name, coordinates, etc).</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/:id/deactivate</code></td><td>Admin</td><td>Deactivates branch (blocked if active staff exist).</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/:id/activate</code></td><td>Admin</td><td>Reactivates a deactivated branch.</td></tr>
+        <tr><td class="method delete">DELETE</td><td><code>/:id</code></td><td>Admin</td><td>Hard deletes branch (blocked if inventory exists).</td></tr>
+    </table>
+
+    <h2>4. Attendance & Geofencing (<code>/api/attendance</code>)</h2>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method get">GET</td><td><code>/today-status</code></td><td>Protected</td><td>Checks if the current user is clocked in/out today.</td></tr>
+        <tr><td class="method get">GET</td><td><code>/my-history</code></td><td>Protected</td><td>Fetches the logged-in user's attendance history.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/clock-in</code></td><td>Protected</td><td>Clocks in (fails if &gt;100m from branch coordinates).</td></tr>
+        <tr><td class="method post">POST</td><td><code>/clock-out</code></td><td>Protected</td><td>Clocks out, calculates total minutes and half-day status.</td></tr>
+        <tr><td class="method get">GET</td><td><code>/admin</code></td><td>Admin, Owner</td><td>Fetches paginated attendance records for all staff.</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/admin/:id</code></td><td>Admin, Owner</td><td>Manually overrides a staff member's attendance record.</td></tr>
+    </table>
+    <p><strong>Clock-In Request Body:</strong></p>
+<pre><code>{
+  "latitude": 19.076,
+  "longitude": 72.877
+}</code></pre>
+
+    <h2>5. Products & Inventory</h2>
+    <h3>Master Catalog (<code>/api/products</code>)</h3>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method get">GET</td><td><code>/</code></td><td>Protected</td><td>Fetches paginated products (filters: search, category).</td></tr>
+        <tr><td class="method get">GET</td><td><code>/:id</code></td><td>Protected</td><td>Fetches single product details.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/</code></td><td>Admin</td><td>Adds a new product to the global catalog.</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/:id</code></td><td>Admin</td><td>Updates product details (unit is immutable).</td></tr>
+        <tr><td class="method delete">DELETE</td><td><code>/:id</code></td><td>Admin</td><td>Deactivates a product.</td></tr>
+    </table>
+
+    <h3>Branch Inventory & Transactions (<code>/api/inventory/branches/:branchId</code>)</h3>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method get">GET</td><td><code>/alerts/low-stock</code></td><td>Admin, Manager</td><td>Gets items below their lowStockThreshold.</td></tr>
+        <tr><td class="method get">GET</td><td><code>/transactions</code></td><td>Protected</td><td>Paginated audit log of all stock movements.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/stock-in</code></td><td>Admin</td><td>Adds new stock, logs purchase price and expiry.</td></tr>
+        <tr><td class="method post">POST</td><td><code>/manual-use</code></td><td>Protected</td><td>Deducts stock for salon use (e.g., used shampoo).</td></tr>
+        <tr><td class="method post">POST</td><td><code>/transfer</code></td><td>Admin, Manager</td><td>Safely moves stock between two branches.</td></tr>
+    </table>
+
+    <h2>6. Service Catalog (<code>/api/services</code>)</h2>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method get">GET</td><td><code>/</code></td><td>Protected</td><td>Fetches available services (filters by gender).</td></tr>
+        <tr><td class="method post">POST</td><td><code>/</code></td><td>Admin, Manager</td><td>Creates a new service (e.g., Haircut, Spa).</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/:id</code></td><td>Admin, Manager</td><td>Updates service pricing, duration, or category.</td></tr>
+    </table>
+
+    <h2>7. Visitors & Live Queue (<code>/api/visits</code>)</h2>
+    <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Access</th><th>Description</th></tr>
+        <tr><td class="method get">GET</td><td><code>/branches/:branchId/queue</code></td><td>Protected</td><td>Gets the active Kanban board (Waiting/In Progress).</td></tr>
+        <tr><td class="method post">POST</td><td><code>/walk-in</code></td><td>Protected</td><td>Creates visitor profile & starts a service visit.</td></tr>
+        <tr><td class="method patch">PATCH</td><td><code>/:id/complete</code></td><td>Protected</td><td>Ends service, applies discounts, and generates final bill.</td></tr>
+    </table>
+    <p><strong>Walk-In Request Body:</strong></p>
+<pre><code>{
+  "visitorName": "John Doe",
+  "phone": "+919876543210",
+  "gender": "Male",
+  "serviceId": "65ab12...",
+  "assignedStaffId": "65cd34..."
+}</code></pre>
+
+</body>
+</html>
